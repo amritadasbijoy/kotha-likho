@@ -138,7 +138,12 @@ final class TypingPanel: UIView {
     /// Finishes the Bangla word being typed (before space, signs, voice text, etc.).
     func commit() {
         guard !word.isEmpty else { return }
+        // Some apps (WhatsApp etc.) throw away marked text on unmark, so clear it
+        // and type the finished word as plain text instead.
+        let finished = Avro.convert(word)
+        proxy?.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
         proxy?.unmarkText()
+        proxy?.insertText(finished)
         word = ""
         preview.text = ""
     }
