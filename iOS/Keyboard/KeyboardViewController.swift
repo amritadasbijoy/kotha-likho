@@ -70,6 +70,7 @@ final class KeyboardViewController: UIInputViewController {
         statusLabel.textColor = .secondaryLabel
         statusLabel.textAlignment = .center
         statusLabel.numberOfLines = 2
+        statusLabel.lineBreakMode = .byTruncatingHead   // live text: keep the newest words in view
 
         micButton.setImage(UIImage(systemName: "mic.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 34)), for: .normal)
         micButton.tintColor = .white

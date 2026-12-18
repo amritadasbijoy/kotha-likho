@@ -161,6 +161,11 @@ final class Session: ObservableObject {
         var l: LiveTranscriber?
         if cfg.liveMode, cfg.sttProvider == "gemini", !cfg.sttKey.isEmpty {
             l = LiveTranscriber()
+            // Show the words on the keyboard while they are being spoken, like the Mac HUD.
+            l?.onUpdate = { [weak self] text in
+                guard let self, self.lock.withLock({ self.capturing }), !text.isEmpty else { return }
+                Bridge.setState("recording", "🎙 " + text)
+            }
             l?.start(cfg: cfg, model: cfg.liveModel)
         }
         lock.withLock { pcm = Data(); live = l; capturing = true }
