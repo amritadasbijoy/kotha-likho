@@ -27,6 +27,26 @@ final class Session: ObservableObject {
         Bridge.observe(Bridge.startNote) { [weak self] in self?.startCapture() }
         Bridge.observe(Bridge.stopNote) { [weak self] in self?.finishCapture() }
         Bridge.observe(Bridge.cancelNote) { [weak self] in self?.cancelCapture() }
+        Bridge.observe(Bridge.fixNote) { [weak self] in self?.fixText() }
+    }
+
+    /// The keyboard's ✨ button: rewrite its last text cleanly and send it back.
+    private func fixText() {
+        let text = Bridge.defaults.string(forKey: Bridge.fixTextKey) ?? ""
+        guard !text.isEmpty else { return }
+        lastUse = Date()
+        Bridge.setState("working", "ঠিক করছি…")
+        let cfg = Config.load()
+        Task {
+            do {
+                let out = try await API.rewrite(cfg: cfg, system: Prompts.fix, text: text)
+                klog("ios: fix ok, \(text.count) -> \(out.count) chars")
+                Bridge.sendResult(out, kind: "fix")
+            } catch {
+                klog("ios: fix failed: \(error.localizedDescription)")
+                Bridge.setState("error", "ঠিক করা গেল না: \(error.localizedDescription)")
+            }
+        }
     }
 
     // MARK: - Session

@@ -14,6 +14,7 @@ enum Bridge {
     static let cancelNote = "com.amritatechworks.kothalikho.cancel"
     static let stateNote = "com.amritatechworks.kothalikho.state"
     static let resultNote = "com.amritatechworks.kothalikho.result"
+    static let fixNote = "com.amritatechworks.kothalikho.fix"
 
     // Shared keys
     static let aliveKey = "alive"        // time of the app's last heartbeat
@@ -22,6 +23,8 @@ enum Bridge {
     static let messageKey = "message"    // text for the keyboard's status line
     static let resultKey = "result"
     static let resultIDKey = "resultID"
+    static let resultKindKey = "resultKind" // "dictation" or "fix"
+    static let fixTextKey = "fixText"       // text the keyboard wants corrected
 
     /// True while the main app is running its microphone session.
     static var sessionAlive: Bool {
@@ -39,8 +42,9 @@ enum Bridge {
         post(stateNote)
     }
 
-    static func sendResult(_ text: String) {
+    static func sendResult(_ text: String, kind: String = "dictation") {
         defaults.set(text, forKey: resultKey)
+        defaults.set(kind, forKey: resultKindKey)
         defaults.set(UUID().uuidString, forKey: resultIDKey)
         defaults.set("idle", forKey: stateKey)
         defaults.set("", forKey: messageKey)

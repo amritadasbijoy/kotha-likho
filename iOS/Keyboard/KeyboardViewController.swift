@@ -10,6 +10,11 @@ final class KeyboardViewController: UIInputViewController {
     private var recording = false
     private var english = false
     private var lastResultID = ""
+    /// The last text this keyboard typed, so it can be removed or corrected.
+    private var lastInserted = ""
+    /// Text sent to the app for ✨ correction, and whether it was a selection.
+    private var pendingFix: (text: String, selection: Bool)?
+    private var panCarry: CGFloat = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -36,7 +41,7 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - UI
 
     private func key(_ title: String, _ action: Selector, wide: Bool = false) -> UIButton {
-        let b = UIButton(type: .system)
+        let b = RepeatButton(type: .system)
         b.setTitle(title, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: 18, weight: .medium)
         b.backgroundColor = .secondarySystemBackground
@@ -49,7 +54,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func buildUI() {
-        view.heightAnchor.constraint(equalToConstant: 250).isActive = true
+        view.heightAnchor.constraint(equalToConstant: 260).isActive = true
 
         statusLabel.font = .systemFont(ofSize: 14)
         statusLabel.textColor = .secondaryLabel
@@ -78,12 +83,20 @@ final class KeyboardViewController: UIInputViewController {
         globeButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
         globeButton.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
 
-        let micRow = UIStackView(arrangedSubviews: [UIView(), micButton, UIView()])
-        micRow.distribution = .equalCentering
+        let left = repeating("◀") { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: -1) }
+        let right = repeating("▶") { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: 1) }
+        let undo = key("↶ মুছো", #selector(undoTapped))
+        let fix = key("✨ ঠিক করো", #selector(fixTapped))
+        for b in [undo, fix] { b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold); b.widthAnchor.constraint(equalToConstant: 92).isActive = true }
 
-        let bottom = UIStackView(arrangedSubviews: [globeButton, langButton,
-                                                    key("স্পেস", #selector(spaceTapped), wide: true),
-                                                    key("⌫", #selector(deleteTapped)),
+        let micRow = UIStackView(arrangedSubviews: [left, undo, micButton, fix, right])
+        micRow.alignment = .center
+        micRow.distribution = .equalSpacing
+
+        let space = key("স্পেস  ⟷", #selector(spaceTapped), wide: true)
+        space.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(spacePan(_:))))
+        let backspace = repeating("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
+        let bottom = UIStackView(arrangedSubviews: [globeButton, langButton, space, backspace,
                                                     key("↵", #selector(returnTapped))])
         bottom.spacing = 6
         bottom.distribution = .fill
@@ -147,8 +160,80 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func spaceTapped() { textDocumentProxy.insertText(" ") }
-    @objc private func deleteTapped() { textDocumentProxy.deleteBackward() }
     @objc private func returnTapped() { textDocumentProxy.insertText("\n") }
+
+    /// A key that acts once on touch-down and keeps acting while held (⌫, ◀, ▶).
+    private func repeating(_ title: String, _ act: @escaping () -> Void) -> UIButton {
+        let b = key(title, #selector(noop)) as! RepeatButton
+        b.onRepeat = act
+        return b
+    }
+    @objc private func noop() {}
+
+    /// Slide a finger along the space bar to move the cursor, like Apple's keyboard.
+    @objc private func spacePan(_ g: UIPanGestureRecognizer) {
+        if g.state == .began { panCarry = 0 }
+        panCarry += g.translation(in: view).x
+        g.setTranslation(.zero, in: view)
+        let step: CGFloat = 9
+        while abs(panCarry) >= step {
+            textDocumentProxy.adjustTextPosition(byCharacterOffset: panCarry > 0 ? 1 : -1)
+            panCarry -= panCarry > 0 ? step : -step
+        }
+    }
+
+    /// ↶: removes the last dictated text, if it is still just before the cursor.
+    @objc private func undoTapped() {
+        guard !lastInserted.isEmpty else { statusLabel.text = "মোছার মতো কিছু নেই"; return }
+        if removeBeforeCursor(lastInserted) {
+            lastInserted = ""
+            statusLabel.text = "শেষ লেখাটা মুছে দিয়েছি"
+        } else {
+            statusLabel.text = "শেষ লেখাটা কার্সরের ঠিক আগে নেই — কার্সর লেখার শেষে আনুন"
+        }
+    }
+
+    /// ✨: corrects the selected text, or else the last dictated text.
+    @objc private func fixTapped() {
+        guard hasFullAccess else { statusLabel.text = "Allow Full Access চালু করুন"; return }
+        guard Bridge.sessionAlive else { openApp(); return }
+        let selected = textDocumentProxy.selectedText ?? ""
+        if !selected.isEmpty {
+            pendingFix = (selected, true)
+        } else if !lastInserted.isEmpty, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(lastInserted) {
+            pendingFix = (lastInserted, false)
+        } else {
+            statusLabel.text = "যেটা ঠিক করবেন সেটা সিলেক্ট করুন, বা নতুন করে বলুন"
+            return
+        }
+        Bridge.defaults.set(pendingFix!.text, forKey: Bridge.fixTextKey)
+        Bridge.post(Bridge.fixNote)
+        statusLabel.text = "✨ ঠিক করছি…"
+    }
+
+    /// Deletes `text` from just before the cursor. Returns false (and changes nothing) if it is not there.
+    private func removeBeforeCursor(_ text: String) -> Bool {
+        let proxy = textDocumentProxy
+        guard let before = proxy.documentContextBeforeInput, before.hasSuffix(text) else { return false }
+        let expected = String(before.dropLast(text.count))
+        // Delete one step at a time and stop as soon as only the earlier text is left,
+        // because a single ⌫ may remove a whole Bangla letter or just one sign of it.
+        proxy.deleteBackward()
+        var cur = proxy.documentContextBeforeInput ?? ""
+        if cur == before {
+            // This app does not report changes right away: fall back to counting letters.
+            for _ in 1..<max(text.count, 1) { proxy.deleteBackward() }
+            return true
+        }
+        var steps = 1
+        let limit = text.unicodeScalars.count
+        while steps < limit {
+            if expected.isEmpty ? cur.isEmpty : cur.hasSuffix(expected) { break }
+            proxy.deleteBackward(); steps += 1
+            cur = proxy.documentContextBeforeInput ?? ""
+        }
+        return true
+    }
 
     // MARK: - Messages from the app
 
@@ -159,18 +244,34 @@ final class KeyboardViewController: UIInputViewController {
         recording = false
         updateUI()
         let text = Bridge.defaults.string(forKey: Bridge.resultKey) ?? ""
+        if Bridge.defaults.string(forKey: Bridge.resultKindKey) == "fix" {
+            guard let fix = pendingFix else { return }
+            pendingFix = nil
+            guard !text.isEmpty, text != fix.text else { statusLabel.text = "✓ কিছু বদলানোর দরকার ছিল না"; return }
+            if fix.selection {
+                guard textDocumentProxy.selectedText == fix.text else { statusLabel.text = "সিলেকশন বদলে গেছে, আবার চাপুন"; return }
+                textDocumentProxy.insertText(text)          // replaces the selection
+            } else {
+                guard removeBeforeCursor(fix.text) else { statusLabel.text = "লেখাটা সরে গেছে, আবার চাপুন"; return }
+                textDocumentProxy.insertText(text)
+            }
+            lastInserted = text
+            statusLabel.text = "✨ ঠিক করা হয়েছে"
+            return
+        }
         if text.isEmpty {
             statusLabel.text = "কোনো কথা ধরা পড়েনি"
         } else {
             textDocumentProxy.insertText(text)
-            statusLabel.text = "✓"
+            lastInserted = text
+            statusLabel.text = "✓  ভুল হলে ✨ ঠিক করো, বা ↶ মুছো"
         }
     }
 
     private func refreshState() {
         let state = Bridge.defaults.string(forKey: Bridge.stateKey) ?? "idle"
         let msg = Bridge.defaults.string(forKey: Bridge.messageKey) ?? ""
-        if state == "error" { recording = false; updateUI() }
+        if state == "error" { recording = false; pendingFix = nil; updateUI() }
         if !msg.isEmpty { statusLabel.text = msg }
     }
 
@@ -191,4 +292,23 @@ final class KeyboardViewController: UIInputViewController {
         }
         statusLabel.text = "Kotha Likho অ্যাপ খুলে \"সেশন চালু করুন\" চাপুন, তারপর ফিরে আসুন"
     }
+}
+
+
+/// Fires `onRepeat` on touch-down, then again and again while the finger stays down.
+final class RepeatButton: UIButton {
+    var onRepeat: (() -> Void)?
+    private var timer: Timer?
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
+        guard let act = onRepeat else { return }
+        act()
+        timer = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
+            self?.timer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { _ in act() }
+        }
+    }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { stop(); super.touchesEnded(touches, with: event) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { stop(); super.touchesCancelled(touches, with: event) }
+    private func stop() { timer?.invalidate(); timer = nil }
 }
