@@ -37,7 +37,7 @@ struct Config: Codable {
     var liveMode = true
     var liveModel = "gemini-transcribe-live-1"
     // Keep the last 20 recordings on this Mac for quality checks
-    var keepAudio = true
+    var keepAudio = false
     var startAtLogin = true
 
     init() {}
@@ -66,6 +66,8 @@ struct Config: Codable {
         liveModel = (try? c.decode(String.self, forKey: .liveModel)) ?? d.liveModel
         keepAudio = (try? c.decode(Bool.self, forKey: .keepAudio)) ?? d.keepAudio
         startAtLogin = (try? c.decode(Bool.self, forKey: .startAtLogin)) ?? d.startAtLogin
+        // Simplified (Dec 2026): Gemini only, live transcription always on, recordings not kept.
+        sttProvider = "gemini"; llmProvider = "gemini"; liveMode = true; keepAudio = false
     }
 
     static var fileURL: URL {
@@ -98,9 +100,7 @@ struct Config: Codable {
 
     /// Key used for the correction / translation step.
     var effectiveLLMKey: String {
-        if !llmKey.isEmpty { return llmKey }
-        if llmProvider == "gemini" && sttProvider == "gemini" { return sttKey }
-        return ""
+        llmKey.isEmpty ? sttKey : llmKey
     }
 }
 

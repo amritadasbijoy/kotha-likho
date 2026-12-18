@@ -50,6 +50,10 @@ enum Store {
         }
     }
 
+    static var hasRecordings: Bool {
+        !((try? FileManager.default.contentsOfDirectory(atPath: recordingsDir.path)) ?? []).isEmpty
+    }
+
     static func deleteRecordings() {
         try? FileManager.default.removeItem(at: recordingsDir)
     }

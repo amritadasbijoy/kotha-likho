@@ -11,6 +11,7 @@
 		04315AC54A83ED8913E5BC3C /* Suggest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4546EDBF06138011171223D /* Suggest.swift */; };
 		18A8373879F73A2F98285F76 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BF59C3F551D11F324B209B /* Feedback.swift */; };
 		29524504E549A41B5C771728 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
+		3BCCD18FF24C0635D7CDAF30 /* HistoryPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B9D15D03F3CAAF560F14679 /* HistoryPanel.swift */; };
 		4DD85A2D30B551E7A62BE612 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD0DECC185B009199D29536 /* Session.swift */; };
 		68973848F9C2DFCF22BF076E /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E06EDDC74594B6BF15DEC7A /* API.swift */; };
 		69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36B6D835078AD573C858D88 /* KeyboardViewController.swift */; };
@@ -54,6 +55,7 @@
 		1CD0DECC185B009199D29536 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
 		1E60BE169459B80655F5C010 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
 		2782274767E03AB6662060FC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		2B9D15D03F3CAAF560F14679 /* HistoryPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryPanel.swift; sourceTree = "<group>"; };
 		47E70E13936F962FB8CA467C /* KothaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KothaApp.swift; sourceTree = "<group>"; };
 		5302EC759C93E60CECD6E974 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6A5BA461896C0E28A9A7ACE8 /* KothaLikho.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KothaLikho.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -109,6 +111,7 @@
 				C7332848EC70B63F462393A4 /* Avro.swift */,
 				83BAA95D15CF3A2EB715AAB9 /* bn_words.txt */,
 				F6BF59C3F551D11F324B209B /* Feedback.swift */,
+				2B9D15D03F3CAAF560F14679 /* HistoryPanel.swift */,
 				A045AFD722D09B38C63E8232 /* Info.plist */,
 				A88374043F669BA6745A6D1A /* Keyboard.entitlements */,
 				A36B6D835078AD573C858D88 /* KeyboardViewController.swift */,
@@ -248,6 +251,7 @@
 				B6B8B76FE9D050C1F722052A /* Avro.swift in Sources */,
 				7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */,
 				18A8373879F73A2F98285F76 /* Feedback.swift in Sources */,
+				3BCCD18FF24C0635D7CDAF30 /* HistoryPanel.swift in Sources */,
 				69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */,
 				04315AC54A83ED8913E5BC3C /* Suggest.swift in Sources */,
 				7D3B9AD475BFA69074C55A64 /* TypingPanel.swift in Sources */,

@@ -18,6 +18,7 @@ final class KeyboardViewController: UIInputViewController {
     private var undoRestore: (inserted: String, original: String)?
     private var panCarry: CGFloat = 0
     private let typing = TypingPanel()
+    private let history = HistoryPanel()
     private var voiceStack: UIStackView!
 
     override func viewDidLoad() {
@@ -45,6 +46,7 @@ final class KeyboardViewController: UIInputViewController {
         if recording { Bridge.post(Bridge.cancelNote); recording = false }
         Bridge.post(Bridge.hiddenNote)
         typing.commit()
+        history.isHidden = true
     }
 
     // MARK: - UI
@@ -103,7 +105,8 @@ final class KeyboardViewController: UIInputViewController {
         let translate = key("🔤 ইংরেজি", #selector(translateTapped))
         translate.setTitleColor(.systemBlue, for: .normal)
         for b in [undo, fix, translate] { b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold) }
-        let arrows = UIStackView(arrangedSubviews: [left, right])
+        let histKey = key("🕘", #selector(historyTapped))
+        let arrows = UIStackView(arrangedSubviews: [left, histKey, right])
         arrows.spacing = 6
         arrows.distribution = .fillEqually
         let leftCol = UIStackView(arrangedSubviews: [undo, arrows])
@@ -137,12 +140,27 @@ final class KeyboardViewController: UIInputViewController {
         typing.isHidden = true
         typing.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(typing)
-        NSLayoutConstraint.activate([
-            typing.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            typing.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            typing.topAnchor.constraint(equalTo: view.topAnchor),
-            typing.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+        history.isHidden = true
+        history.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(history)
+        for v in [typing, history] {
+            NSLayoutConstraint.activate([
+                v.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                v.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+                v.topAnchor.constraint(equalTo: view.topAnchor),
+                v.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            ])
+        }
+        history.onClose = { [weak self] in self?.history.isHidden = true }
+        history.onPick = { [weak self] text in
+            guard let self else { return }
+            self.typing.commit()
+            self.textDocumentProxy.insertText(text)
+            self.lastInserted = text
+            self.undoRestore = nil
+            self.history.isHidden = true
+            self.status("✓ আগের লেখা বসানো হয়েছে")
+        }
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
@@ -196,6 +214,13 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func typeTapped() { showTyping(true) }
+    @objc private func historyTapped() { showHistory() }
+
+    func showHistory() {
+        typing.commit()
+        history.reload()
+        history.isHidden = false
+    }
 
     /// Switches between the voice panel and the typing keyboard (remembered for next time).
     func showTyping(_ on: Bool) {
@@ -326,6 +351,7 @@ final class KeyboardViewController: UIInputViewController {
                 textDocumentProxy.insertText(text)
             }
             lastInserted = text
+            History.add(text)
             undoRestore = fix.selection ? nil : (text, fix.text)
             status(fix.mode == "english" ? "🔤 ইংরেজি হয়েছে — আগেরটা ফেরাতে ↶" : "✨ ঠিক করা হয়েছে — আগেরটা ফেরাতে ↶")
             return
@@ -336,6 +362,7 @@ final class KeyboardViewController: UIInputViewController {
             typing.commit()
             textDocumentProxy.insertText(text)
             lastInserted = text
+            History.add(text)
             undoRestore = nil
             status("✓  ভুল হলে ✨ ঠিক করো, বা ↶ মুছো")
         }

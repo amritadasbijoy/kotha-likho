@@ -21,7 +21,7 @@
 - **Live transcription.** Audio is streamed while you speak, so the text is ready within about a second of releasing the key.
 - **Your own words.** A vocabulary list in Settings for names, brands and words that are often misheard.
 - **History.** The last 20 dictations can be copied again from the menu.
-- **Your own API key.** No subscription and no account with this app. You use your own Google Gemini key (the free tier works), or any OpenAI-compatible provider.
+- **Your own API key.** No subscription and no account with this app. You use your own Google Gemini key (the free tier works).
 
 ## How it works
 
@@ -32,7 +32,7 @@ hold key -> microphone -> Gemini live transcription -> (optional) Gemini text mo
 | Step | Default model | Notes |
 |---|---|---|
 | Speech to text (live) | `gemini-transcribe-live-1` | WebSocket streaming; falls back to the batch model if it fails |
-| Speech to text (batch) | `gemini-transcribe-1` | Used when live mode is off |
+| Speech to text (batch) | `gemini-transcribe-1` | Fallback when the live connection fails |
 | Punctuation, clean-up, English | `gemini-3.5-flash-lite` | Falls back to other lite models on errors |
 
 Typical timing on the author's connection: text is ready about 0.3 to 1.4 seconds after the key is released; the punctuation or translation step adds about 3 seconds.
@@ -74,11 +74,21 @@ This builds the app, copies it to `/Applications/Kotha Likho.app` and starts it.
 
 The menu bar icon turns red while the microphone is on.
 
+## iPhone (keyboard)
+
+`iOS/` holds the iPhone app and the **Kotha Likho keyboard** (iOS 17+), built with XcodeGen.
+
+- **Voice:** big mic button. Live text while speaking; Bangla, or speak Bangla and get English (EN). ✨ fix, 🔤 translate the selection or current paragraph to client-ready English, ↶ undo / restore the original, 🕘 last 10 texts.
+- **Typing:** ⌨︎ opens a full keyboard: Bangla phonetic (Avro-style, `ami` → আমি) with a word-suggestion bar that learns your picks, English, numbers and signs. Haptics on every key.
+- **Why the app opens:** iOS gives keyboards no microphone, so the app keeps a mic session open in the background. Tapping the mic when it is closed opens the app for a moment. The session closes 2 minutes after you leave the keyboard, or after 5 idle minutes.
+- **Install:** `iOS/install.sh` builds and installs over Wi-Fi or cable. Then Settings → General → Keyboard → Keyboards → Add → Kotha Likho, turn on **Allow Full Access**, open the app and paste the Gemini key.
+- **Free Apple account:** the signature lasts 7 days and only 3 own apps fit on a phone. A LaunchAgent (`com.amritatechworks.kothalikho.reinstall`) runs `iOS/auto-reinstall.sh` every 3 hours from a copy in `~/Library/Application Support/KothaLikho/src` and re-signs and reinstalls when 2 days or less are left and the iPhone is on the same Wi-Fi. Log: `~/Library/Logs/KothaLikho-reinstall.log`.
+
 ## Privacy
 
 - **Your audio is sent to the speech provider you configure** (Google by default). On Google's free tier, Google may use submitted content to improve its products; the paid tier does not. Check Google's current terms.
 - **The API key is stored only on your Mac**, in `~/Library/Application Support/Kotha/config.json`, readable only by your user. It is never part of this repository.
-- **History and recordings stay on your Mac.** The last 20 dictations (text) and, if enabled, the last 20 recordings are kept in `~/Library/Application Support/Kotha/`. Recordings can be turned off or deleted in Settings.
+- **History stays on your device.** The Mac keeps the last 20 dictations (text) in `~/Library/Application Support/Kotha/`; the iPhone keyboard keeps the last 10. Audio is not stored.
 - The app sends nothing anywhere else and has no analytics.
 - The app never sends a message for you. It only types text; you press Send.
 
@@ -88,7 +98,7 @@ The menu bar icon turns red while the microphone is on.
 - The Fix button removes the previous text with ⌘Z and pastes the new one. Apps that handle undo differently may behave differently; this has not been tested widely.
 - The vocabulary list clearly helps the batch model. Its effect on the live model has not been confirmed.
 - English words spoken inside Bangla are usually written in Bangla script (এপিআই, ফেসবুক).
-- No iPhone version yet.
+- iPhone: with a free Apple developer account the app must be re-signed every 7 days (see the iPhone section). Keyboard haptics pause while the mic session is open (iOS rule).
 - Model names and API shapes are those available in December 2026 and may change.
 
 ## Project layout
@@ -97,7 +107,7 @@ The menu bar icon turns red while the microphone is on.
 |---|---|
 | `Sources/Kotha/main.swift` | Entry point and command-line test flags |
 | `Sources/Kotha/App.swift` | Menu bar, hotkeys, hold-key handling, the dictation flow, Fix |
-| `Sources/Kotha/API.swift` | Gemini and OpenAI-compatible calls; the prompts |
+| `Sources/Kotha/API.swift` | Gemini calls (batch, LLM) and the prompts; shared with iOS |
 | `Sources/Kotha/Live.swift` | Live (WebSocket) transcription |
 | `Sources/Kotha/Input.swift` | Microphone capture, global hotkeys, pasting |
 | `Sources/Kotha/HUD.swift` | The small status bar at the bottom of the screen |
@@ -142,7 +152,7 @@ The log is at `~/Library/Logs/Kotha.log`.
 | বসানো লেখা গুছিয়ে নেওয়া | **✨ ঠিক করো** বাটন |
 | আগের লেখা ফিরে পাওয়া | মেনু বারের আইকন → হিস্ট্রি |
 
-**গোপনীয়তা:** আপনার কথা Google-এর কাছে যায় (আপনার নিজের API কি দিয়ে)। কি, হিস্ট্রি আর রেকর্ডিং শুধু আপনার Mac-এ থাকে। অ্যাপ নিজে কোনো বার্তা পাঠায় না, শুধু লেখা বসায়।
+**গোপনীয়তা:** আপনার কথা Google-এর কাছে যায় (আপনার নিজের API কি দিয়ে)। কি আর হিস্ট্রি শুধু আপনার ডিভাইসে থাকে, অডিও রাখা হয় না। অ্যাপ নিজে কোনো বার্তা পাঠায় না, শুধু লেখা বসায়।
 
 ---
 

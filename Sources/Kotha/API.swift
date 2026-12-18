@@ -147,73 +147,6 @@ enum API {
         throw AppError(lastError)
     }
 
-    // MARK: - OpenAI-compatible providers (Groq, OpenAI, River, OpenRouter, ...)
-
-    static func trimSlash(_ s: String) -> String {
-        var u = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        while u.hasSuffix("/") { u.removeLast() }
-        return u
-    }
-
-    static func openAITranscribe(cfg: Config, audio: Data) async throws -> String {
-        guard !cfg.sttKey.isEmpty else { throw AppError("API কি দেওয়া নেই। Settings খুলে কি পেস্ট করুন।") }
-        guard let url = URL(string: trimSlash(cfg.sttBaseURL) + "/audio/transcriptions") else {
-            throw AppError("Speech-to-Text এর URL ঠিক নেই।")
-        }
-        let boundary = "kotha-\(UUID().uuidString)"
-        var body = Data()
-        func field(_ name: String, _ value: String) {
-            body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".data(using: .utf8)!)
-        }
-        field("model", cfg.sttModel)
-        if !cfg.language.isEmpty { field("language", String(cfg.language.prefix(2))) }
-        field("response_format", "json")
-        body.append("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n".data(using: .utf8)!)
-        body.append(audio)
-        body.append("\r\n--\(boundary)--\r\n".data(using: .utf8)!)
-
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("Bearer \(cfg.sttKey)", forHTTPHeaderField: "Authorization")
-        req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        req.httpBody = body
-        let (status, data) = try await send(req)
-        guard status == 200 else {
-            let e = "STT \(status) (\(cfg.sttModel)): \(errorText(data))"
-            klog(e); throw AppError(e)
-        }
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let t = obj["text"] as? String else { throw AppError("কোনো কথা ধরা পড়েনি।") }
-        return t
-    }
-
-    static func openAILLM(cfg: Config, system: String, text: String) async throws -> String {
-        let key = cfg.effectiveLLMKey
-        guard !key.isEmpty else { throw AppError("ঠিক করার ধাপের জন্য API কি দেওয়া নেই।") }
-        guard let url = URL(string: trimSlash(cfg.llmBaseURL) + "/chat/completions") else {
-            throw AppError("ঠিক করার ধাপের URL ঠিক নেই।")
-        }
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = try JSONSerialization.data(withJSONObject: [
-            "model": cfg.llmModel,
-            "temperature": 0.2,
-            "messages": [["role": "system", "content": system], ["role": "user", "content": text]],
-        ] as [String: Any])
-        let (status, data) = try await send(req)
-        guard status == 200 else {
-            let e = "LLM \(status) (\(cfg.llmModel)): \(errorText(data))"
-            klog(e); throw AppError(e)
-        }
-        guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let choices = obj["choices"] as? [[String: Any]],
-              let msg = choices.first?["message"] as? [String: Any],
-              let t = msg["content"] as? String else { throw AppError("মডেল থেকে কোনো লেখা আসেনি।") }
-        return t
-    }
-
     // MARK: - Entry points
 
     /// Letters only, so two texts can be compared ignoring punctuation and spacing.
@@ -231,16 +164,12 @@ enum API {
     }
 
     static func transcribe(cfg: Config, audio: Data) async throws -> String {
-        let t = cfg.sttProvider == "gemini"
-            ? try await geminiTranscribe(cfg: cfg, audio: audio)
-            : try await openAITranscribe(cfg: cfg, audio: audio)
+        let t = try await geminiTranscribe(cfg: cfg, audio: audio)
         return t.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func rewrite(cfg: Config, system: String, text: String) async throws -> String {
-        let t = cfg.llmProvider == "gemini"
-            ? try await geminiLLM(cfg: cfg, system: system, text: text)
-            : try await openAILLM(cfg: cfg, system: system, text: text)
+        let t = try await geminiLLM(cfg: cfg, system: system, text: text)
         return t.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

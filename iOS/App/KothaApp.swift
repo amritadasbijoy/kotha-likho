@@ -53,7 +53,6 @@ struct ContentView: View {
                         Text("অটো (নিজে ঠিক হবে)").tag("auto")
                     }
                     Toggle("দাঁড়ি-কমা বসানো", isOn: $cfg.punctuate)
-                    Toggle("লাইভ মোড (দ্রুত)", isOn: $cfg.liveMode)
                     Button("সেভ") { cfg.save(); saved = "সেভ হয়েছে ✓" }
                     if !saved.isEmpty { Text(saved).font(.footnote).foregroundStyle(.secondary) }
                 }

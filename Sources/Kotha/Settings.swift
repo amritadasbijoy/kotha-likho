@@ -22,41 +22,6 @@ final class SettingsModel: ObservableObject {
         status = "সেভ হয়েছে ✓"
     }
 
-    func testFix() {
-        save()
-        busy = true; status = "পরীক্ষা চলছে…"
-        let c = cfg
-        Task { @MainActor in
-            do {
-                let out = try await API.rewrite(cfg: c, system: Prompts.fix, text: "আমি কালকে ক্লায়েন্টকে ভিডিওটা পাঠাই দিব মানে হচ্ছে যে সকালে")
-                status = "ঠিক করার ধাপ কাজ করছে ✓\n\(out)"
-            } catch { status = "সমস্যা: \(error.localizedDescription)" }
-            busy = false
-        }
-    }
-
-    func testMic() {
-        save()
-        busy = true; status = "🎙 ৫ সেকেন্ড বাংলায় কিছু বলুন…"
-        let c = cfg
-        AVCaptureDevice.requestAccess(for: .audio) { ok in
-            Task { @MainActor in
-                self.refreshPermissions()
-                guard ok else { self.status = "মাইক্রোফোনের অনুমতি নেই।"; self.busy = false; return }
-                let rec = Recorder()
-                do {
-                    try rec.start()
-                    try await Task.sleep(nanoseconds: 5_000_000_000)
-                    _ = rec.stop()
-                    self.status = "⏳ লেখা হচ্ছে…"
-                    let t0 = Date()
-                    let text = try await API.transcribe(cfg: c, audio: rec.wav)
-                    self.status = String(format: "কথা থেকে লেখা কাজ করছে ✓ (%.1f সেকেন্ড)\n%@", Date().timeIntervalSince(t0), text)
-                } catch { self.status = "সমস্যা: \(error.localizedDescription)" }
-                self.busy = false
-            }
-        }
-    }
 }
 
 struct SettingsView: View {
@@ -69,17 +34,8 @@ struct SettingsView: View {
                 permissionRow("মাইক্রোফোন", ok: m.micOK, pane: "Privacy_Microphone")
                 permissionRow("Accessibility (লেখা বসানোর জন্য)", ok: m.axOK, pane: "Privacy_Accessibility")
             }
-            Section("২. কথা থেকে লেখা (Speech-to-Text)") {
-                Picker("প্রোভাইডার", selection: $m.cfg.sttProvider) {
-                    Text("Google Gemini").tag("gemini")
-                    Text("OpenAI-compatible (Groq, OpenAI…)").tag("openai")
-                }
-                if m.cfg.sttProvider == "openai" {
-                    TextField("Base URL", text: $m.cfg.sttBaseURL)
-                }
+            Section("২. Google Gemini") {
                 SecureField("API কি", text: $m.cfg.sttKey)
-                TextField("মডেল", text: $m.cfg.sttModel)
-                Toggle("লাইভ মোড: বলার সময়ই লেখা তৈরি হয় (দ্রুত)", isOn: $m.cfg.liveMode)
                 Picker("ভাষা", selection: $m.cfg.language) {
                     Text("বাংলা (বাংলাদেশ)").tag("bn-BD")
                     Text("English").tag("en-US")
@@ -89,18 +45,7 @@ struct SettingsView: View {
             Section("নিজস্ব শব্দ (নাম, ব্র্যান্ড, যে শব্দ ভুল আসে; কমা দিয়ে বা আলাদা লাইনে)") {
                 TextEditor(text: $m.cfg.vocabulary).frame(height: 54).font(.body)
             }
-            Section("৩. ঠিক করা ও ইংরেজি (LLM)") {
-                Picker("প্রোভাইডার", selection: $m.cfg.llmProvider) {
-                    Text("Google Gemini").tag("gemini")
-                    Text("OpenAI-compatible (River, Groq…)").tag("openai")
-                }
-                if m.cfg.llmProvider == "openai" {
-                    TextField("Base URL", text: $m.cfg.llmBaseURL)
-                }
-                SecureField(m.cfg.llmProvider == "gemini" ? "API কি (খালি রাখলে উপরের কি চলবে)" : "API কি", text: $m.cfg.llmKey)
-                TextField("মডেল", text: $m.cfg.llmModel)
-            }
-            Section("৪. মোড ও হটকি") {
+            Section("৩. মোড ও হটকি") {
                 Picker("মোড", selection: $m.cfg.mode) {
                     Text("ম্যানুয়াল (যা বলি তাই)").tag("manual")
                     Text("অটো (নিজে ঠিক হবে)").tag("auto")
@@ -114,19 +59,15 @@ struct SettingsView: View {
                 Text("চেপে ধরে বলুন, ছাড়লে লেখা বসবে। উপরের হটকিগুলো একবার চেপে শুরু, আবার চেপে শেষও করা যায়।")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Section("৫. অন্যান্য") {
+            Section("৪. অন্যান্য") {
                 Toggle("Mac চালু হলে Kotha Likho নিজে খুলবে", isOn: $m.cfg.startAtLogin)
-                Toggle("শেষ ২০টা রেকর্ডিং এই Mac-এ রেখে দাও (মান যাচাইয়ের জন্য)", isOn: $m.cfg.keepAudio)
-                HStack {
-                    Button("রেকর্ডিং ফোল্ডার খুলুন") { NSWorkspace.shared.open(Store.recordingsDir) }
-                    Button("সব রেকর্ডিং মুছুন") { Store.deleteRecordings(); m.status = "রেকর্ডিং মুছে ফেলা হয়েছে।" }
+                if Store.hasRecordings {
+                    Button("আগে রেখে দেওয়া রেকর্ডিং মুছুন") { Store.deleteRecordings(); m.status = "রেকর্ডিং মুছে ফেলা হয়েছে।" }
                 }
             }
             Section {
                 HStack {
                     Button("সেভ") { m.save() }.keyboardShortcut(.defaultAction)
-                    Button("মাইক দিয়ে পরীক্ষা") { m.testMic() }.disabled(m.busy)
-                    Button("ঠিক করা পরীক্ষা") { m.testFix() }.disabled(m.busy)
                 }
                 if !m.status.isEmpty {
                     Text(m.status).font(.callout).textSelection(.enabled)

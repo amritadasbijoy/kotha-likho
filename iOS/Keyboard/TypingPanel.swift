@@ -169,7 +169,7 @@ final class TypingPanel: UIView {
             bar.addArrangedSubview(l)
             return
         }
-        for (title, mode) in [("✨ ঠিক করো", "fix"), ("🔤 ইংরেজি করো", "english")] {
+        for (title, mode) in [("✨ ঠিক করো", "fix"), ("🔤 ইংরেজি করো", "english"), ("🕘", "history")] {
             let b = UIButton(type: .system)
             b.setTitle(title, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
@@ -177,7 +177,9 @@ final class TypingPanel: UIView {
             b.backgroundColor = .tertiarySystemFill
             b.layer.cornerRadius = 6
             b.addKeyFeedback()
-            b.addAction(UIAction { [weak self] _ in self?.host?.rewrite(mode) }, for: .touchUpInside)
+            b.addAction(UIAction { [weak self] _ in
+                if mode == "history" { self?.host?.showHistory() } else { self?.host?.rewrite(mode) }
+            }, for: .touchUpInside)
             bar.addArrangedSubview(b)
         }
     }

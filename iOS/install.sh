@@ -21,3 +21,9 @@ fi
 
 xcrun devicectl device install app --device "$DEVICE" "$APP"
 echo "Installed Kotha Likho on the iPhone."
+
+# Keep a copy outside Documents for the weekly auto-renewal (background jobs can't read Documents).
+MIRROR="$HOME/Library/Application Support/KothaLikho/src"
+mkdir -p "$MIRROR/Sources" "$MIRROR/iOS"
+rsync -a --delete --exclude build --exclude '*.xcodeproj' ../Sources/ "$MIRROR/Sources/"
+rsync -a --delete --exclude build --exclude '*.xcodeproj' ./ "$MIRROR/iOS/"
