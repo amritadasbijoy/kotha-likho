@@ -13,7 +13,7 @@ xcodebuild -project KothaLikhoiOS.xcodeproj -scheme KothaLikho -destination 'gen
 APP="build/Build/Products/Debug-iphoneos/KothaLikho.app"
 [ -d "$APP" ] || { echo "Build failed"; exit 1; }
 
-DEVICE=$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && /available/ && !/unavailable/ && !/simulated/ {for(i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$/) print $i}' | head -1)
+DEVICE=$(xcrun devicectl list devices 2>/dev/null | grep iPhone | grep -v -E "unavailable|simulated" | grep -oE "[0-9A-F]{8}-[0-9A-F]{16}" | head -1)
 if [ -z "$DEVICE" ]; then
   echo "No iPhone found. Connect it with a cable, unlock it and tap Trust, then run this again."
   exit 1
