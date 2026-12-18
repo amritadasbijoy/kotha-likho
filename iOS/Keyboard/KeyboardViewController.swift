@@ -15,6 +15,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Text sent to the app for ✨ correction, and whether it was a selection.
     private var pendingFix: (text: String, selection: Bool)?
     private var panCarry: CGFloat = 0
+    private let typing = TypingPanel()
+    private var voiceStack: UIStackView!
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -30,6 +32,8 @@ final class KeyboardViewController: UIInputViewController {
         recording = false
         updateUI()
         Bridge.post(Bridge.shownNote)
+        typing.refresh()
+        showTyping(Bridge.defaults.bool(forKey: "typingMode"))
         statusLabel.text = hasFullAccess ? (Bridge.sessionAlive ? "মাইক চাপুন, বলুন, আবার চাপুন" : "মাইক চাপলে অ্যাপ এক মুহূর্তের জন্য খুলবে")
                                          : "Settings-এ Kotha Likho → Allow Full Access চালু করুন"
     }
@@ -38,6 +42,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillDisappear(animated)
         if recording { Bridge.post(Bridge.cancelNote); recording = false }
         Bridge.post(Bridge.hiddenNote)
+        typing.commit()
     }
 
     // MARK: - UI
@@ -98,7 +103,8 @@ final class KeyboardViewController: UIInputViewController {
         let space = key("স্পেস  ⟷", #selector(spaceTapped), wide: true)
         space.addGestureRecognizer(UIPanGestureRecognizer(target: self, action: #selector(spacePan(_:))))
         let backspace = repeating("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
-        let bottom = UIStackView(arrangedSubviews: [globeButton, langButton, space, backspace,
+        let typeKey = key("⌨︎", #selector(typeTapped))
+        let bottom = UIStackView(arrangedSubviews: [globeButton, typeKey, langButton, space, backspace,
                                                     key("↵", #selector(returnTapped))])
         bottom.spacing = 6
         bottom.distribution = .fill
@@ -109,6 +115,17 @@ final class KeyboardViewController: UIInputViewController {
         stack.spacing = 14
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
+        voiceStack = stack
+        typing.host = self
+        typing.isHidden = true
+        typing.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(typing)
+        NSLayoutConstraint.activate([
+            typing.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            typing.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            typing.topAnchor.constraint(equalTo: view.topAnchor),
+            typing.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+        ])
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
@@ -159,6 +176,17 @@ final class KeyboardViewController: UIInputViewController {
         english.toggle()
         Bridge.defaults.set(english ? "english" : "bangla", forKey: Bridge.kindKey)
         updateUI()
+    }
+
+    @objc private func typeTapped() { showTyping(true) }
+
+    /// Switches between the voice panel and the typing keyboard (remembered for next time).
+    func showTyping(_ on: Bool) {
+        if !on { typing.commit() }
+        if on && recording { Bridge.post(Bridge.cancelNote); recording = false; updateUI() }
+        voiceStack.isHidden = on
+        typing.isHidden = !on
+        Bridge.defaults.set(on, forKey: "typingMode")
     }
 
     @objc private func spaceTapped() { textDocumentProxy.insertText(" ") }
@@ -264,6 +292,7 @@ final class KeyboardViewController: UIInputViewController {
         if text.isEmpty {
             statusLabel.text = "কোনো কথা ধরা পড়েনি"
         } else {
+            typing.commit()
             textDocumentProxy.insertText(text)
             lastInserted = text
             statusLabel.text = "✓  ভুল হলে ✨ ঠিক করো, বা ↶ মুছো"

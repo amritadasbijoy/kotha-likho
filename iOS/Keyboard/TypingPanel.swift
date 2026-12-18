@@ -1,0 +1,198 @@
+import UIKit
+
+/// The typing half of the keyboard: Bangla (Avro-style phonetic) and English letters, numbers and signs.
+/// Bangla words are built as "marked text", so each letter re-spells the whole word until space.
+final class TypingPanel: UIView {
+    weak var host: KeyboardViewController?
+    var proxy: UITextDocumentProxy? { host?.textDocumentProxy }
+
+    private(set) var bangla = true
+    private var shift = false
+    private var symbols = false
+    private var word = ""                // the Roman letters of the Bangla word being typed
+
+    private let preview = UILabel()
+    private let rowsStack = UIStackView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        bangla = Bridge.defaults.object(forKey: "typeBangla") as? Bool ?? true
+        preview.font = .systemFont(ofSize: 15)
+        preview.textColor = .secondaryLabel
+        preview.textAlignment = .center
+        preview.heightAnchor.constraint(equalToConstant: 22).isActive = true
+        rowsStack.axis = .vertical
+        rowsStack.spacing = 8
+        let main = UIStackView(arrangedSubviews: [preview, rowsStack])
+        main.axis = .vertical
+        main.spacing = 6
+        main.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(main)
+        NSLayoutConstraint.activate([
+            main.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3),
+            main.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -3),
+            main.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            main.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -4),
+        ])
+        rebuild()
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    // MARK: - Layout
+
+    private func rebuild() {
+        rowsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let letters = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+        if symbols {
+            let digits = "1234567890".map { bangla ? (Avro.digits[$0] ?? String($0)) : String($0) }
+            rowsStack.addArrangedSubview(row(digits.map { charKey($0) }))
+            rowsStack.addArrangedSubview(row(["-", "/", ":", ";", "(", ")", "৳", "&", "@", "\""].map { charKey($0) }))
+            let signs = bangla ? [".", ",", "?", "!", "'", "ং", "ঃ", "ঁ", "ৎ"] : [".", ",", "?", "!", "'", "#", "%", "+", "="]
+            rowsStack.addArrangedSubview(row(signs.map { charKey($0) } + [backspaceKey()]))
+        } else {
+            for (n, line) in letters.enumerated() {
+                var keys = line.map { charKey(shift ? $0.uppercased() : String($0)) }
+                if n == 2 {
+                    let sh = UIButton.key("⇧", bold: shift) { [weak self] in self?.toggleShift() }
+                    sh.backgroundColor = shift ? .systemBlue.withAlphaComponent(0.35) : .tertiarySystemFill
+                    sh.widthAnchor.constraint(equalToConstant: 44).isActive = true
+                    keys.insert(sh, at: 0)
+                    keys.append(backspaceKey())
+                }
+                let r = row(keys)
+                if n == 1 { r.layoutMargins = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16); r.isLayoutMarginsRelativeArrangement = true }
+                rowsStack.addArrangedSubview(r)
+            }
+        }
+        // Bottom row: voice, language, 123, space, full stop, return (+ globe when iOS asks for it)
+        var bottom: [UIView] = []
+        if host?.needsInputModeSwitchKey ?? false {
+            let g = UIButton.key("🌐") { }
+            g.addTarget(host, action: #selector(UIInputViewController.handleInputModeList(from:with:)), for: .allTouchEvents)
+            g.widthAnchor.constraint(equalToConstant: 40).isActive = true
+            bottom.append(g)
+        }
+        let mic = UIButton.key("🎤") { [weak self] in self?.commit(); self?.host?.showTyping(false) }
+        mic.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        let lang = UIButton.key(bangla ? "বাং" : "EN", bold: true) { [weak self] in self?.toggleLanguage() }
+        lang.setTitleColor(bangla ? UIColor(red: 0, green: 0.55, blue: 0.4, alpha: 1) : .systemBlue, for: .normal)
+        lang.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        let sym = UIButton.key(symbols ? "ABC" : "123") { [weak self] in self?.symbols.toggle(); self?.rebuild() }
+        sym.widthAnchor.constraint(equalToConstant: 46).isActive = true
+        let space = UIButton.key(bangla ? "স্পেস" : "space") { [weak self] in self?.commit(); self?.proxy?.insertText(" ") }
+        space.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let stop = UIButton.key(bangla ? "।" : ".") { [weak self] in
+            guard let self else { return }
+            self.commit(); self.proxy?.insertText(self.bangla ? "।" : ".")
+        }
+        stop.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        let ret = UIButton.key("↵") { [weak self] in self?.commit(); self?.proxy?.insertText("\n") }
+        ret.widthAnchor.constraint(equalToConstant: 46).isActive = true
+        bottom += [mic, lang, sym, space, stop, ret]
+        let b = UIStackView(arrangedSubviews: bottom)
+        b.spacing = 5
+        rowsStack.addArrangedSubview(b)
+    }
+
+    private func row(_ keys: [UIView]) -> UIStackView {
+        let r = UIStackView(arrangedSubviews: keys)
+        r.spacing = 5
+        r.distribution = .fill
+        // all plain keys share one width
+        let plain = keys.compactMap { $0 as? UIButton }.filter { ($0 as? RepeatButton) == nil && $0.constraints.allSatisfy { $0.firstAttribute != .width } }
+        if let first = plain.first { for k in plain.dropFirst() { k.widthAnchor.constraint(equalTo: first.widthAnchor).isActive = true } }
+        return r
+    }
+
+    private func charKey(_ ch: String) -> UIButton {
+        UIButton.key(ch) { [weak self] in self?.type(ch) }
+    }
+
+    private func backspaceKey() -> UIButton {
+        let b = RepeatButton.key("⌫")
+        b.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        b.onRepeat = { [weak self] in self?.backspace() }
+        return b
+    }
+
+    // MARK: - Typing
+
+    private func type(_ ch: String) {
+        let isLetter = ch.count == 1 && ch.first!.isASCII && ch.first!.isLetter
+        if bangla && isLetter && !symbols {
+            word += ch
+            showWord()
+        } else {
+            commit()
+            proxy?.insertText(ch)
+        }
+        if shift { shift = false; rebuild() }
+    }
+
+    private func showWord() {
+        let b = Avro.convert(word)
+        proxy?.setMarkedText(b, selectedRange: NSRange(location: (b as NSString).length, length: 0))
+        preview.text = word.isEmpty ? "" : "\(word)  →  \(b)"
+    }
+
+    /// Finishes the Bangla word being typed (before space, signs, voice text, etc.).
+    func commit() {
+        guard !word.isEmpty else { return }
+        proxy?.unmarkText()
+        word = ""
+        preview.text = ""
+    }
+
+    private func backspace() {
+        if bangla && !word.isEmpty {
+            word.removeLast()
+            if word.isEmpty {
+                proxy?.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+                proxy?.unmarkText()
+                preview.text = ""
+            } else { showWord() }
+        } else {
+            proxy?.deleteBackward()
+        }
+    }
+
+    private func toggleShift() { shift.toggle(); rebuild() }
+
+    private func toggleLanguage() {
+        commit()
+        bangla.toggle()
+        Bridge.defaults.set(bangla, forKey: "typeBangla")
+        preview.text = bangla ? "বাংলা (ফোনেটিক): ami → আমি" : "English"
+        rebuild()
+    }
+
+    func refresh() { rebuild() }
+}
+
+extension UIButton {
+    /// A plain keyboard key.
+    static func key(_ title: String, bold: Bool = false, _ action: @escaping () -> Void) -> UIButton {
+        let b = UIButton(type: .system)
+        style(b, title, bold)
+        b.addAction(UIAction { _ in action() }, for: .touchUpInside)
+        return b
+    }
+    static func style(_ b: UIButton, _ title: String, _ bold: Bool) {
+        b.setTitle(title, for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 20, weight: bold ? .semibold : .regular)
+        b.titleLabel?.adjustsFontSizeToFitWidth = true
+        b.setTitleColor(.label, for: .normal)
+        b.backgroundColor = .secondarySystemBackground
+        b.layer.cornerRadius = 6
+        b.heightAnchor.constraint(equalToConstant: 42).isActive = true
+    }
+}
+
+extension RepeatButton {
+    static func key(_ title: String) -> RepeatButton {
+        let b = RepeatButton(type: .system)
+        UIButton.style(b, title, false)
+        b.backgroundColor = .tertiarySystemFill
+        return b
+    }
+}
