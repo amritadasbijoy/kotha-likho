@@ -11,7 +11,10 @@ final class Session: ObservableObject {
     @Published var lastText = ""
 
     /// The session closes itself after this long without a dictation, to save battery.
-    var idleLimit: TimeInterval = 10 * 60
+    var idleLimit: TimeInterval = 5 * 60
+    /// …and this long after the Kotha Likho keyboard is closed or switched away from.
+    var awayLimit: TimeInterval = 2 * 60
+    private var keyboardAway: Date?
 
     private let engine = AVAudioEngine()
     private var converter: AVAudioConverter?
@@ -28,6 +31,8 @@ final class Session: ObservableObject {
         Bridge.observe(Bridge.stopNote) { [weak self] in self?.finishCapture() }
         Bridge.observe(Bridge.cancelNote) { [weak self] in self?.cancelCapture() }
         Bridge.observe(Bridge.fixNote) { [weak self] in self?.fixText() }
+        Bridge.observe(Bridge.shownNote) { [weak self] in self?.keyboardAway = nil; self?.lastUse = Date() }
+        Bridge.observe(Bridge.hiddenNote) { [weak self] in self?.keyboardAway = Date() }
     }
 
     /// The keyboard's ✨ button: rewrite its last text cleanly and send it back.
@@ -77,6 +82,7 @@ final class Session: ObservableObject {
             try engine.start()
             running = true
             lastUse = Date()
+            keyboardAway = nil
             status = "চালু। এখন যেকোনো অ্যাপে Kotha Likho কিবোর্ডের মাইক চাপুন।"
             beat()
             heartbeat?.invalidate()
@@ -104,7 +110,12 @@ final class Session: ObservableObject {
     private func beat() {
         Bridge.defaults.set(Date().timeIntervalSince1970, forKey: Bridge.aliveKey)
         let busy = lock.withLock { capturing }
-        if !busy && Date().timeIntervalSince(lastUse) > idleLimit { stop() }
+        guard !busy else { return }
+        if Date().timeIntervalSince(lastUse) > idleLimit {
+            klog("ios: closing session, idle"); stop()
+        } else if let away = keyboardAway, Date().timeIntervalSince(away) > awayLimit {
+            klog("ios: closing session, keyboard closed"); stop()
+        }
     }
 
     // MARK: - Audio

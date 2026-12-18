@@ -29,6 +29,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         recording = false
         updateUI()
+        Bridge.post(Bridge.shownNote)
         statusLabel.text = hasFullAccess ? (Bridge.sessionAlive ? "মাইক চাপুন, বলুন, আবার চাপুন" : "মাইক চাপলে অ্যাপ এক মুহূর্তের জন্য খুলবে")
                                          : "Settings-এ Kotha Likho → Allow Full Access চালু করুন"
     }
@@ -36,6 +37,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         if recording { Bridge.post(Bridge.cancelNote); recording = false }
+        Bridge.post(Bridge.hiddenNote)
     }
 
     // MARK: - UI

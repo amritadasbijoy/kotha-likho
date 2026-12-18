@@ -15,6 +15,8 @@ enum Bridge {
     static let stateNote = "com.amritatechworks.kothalikho.state"
     static let resultNote = "com.amritatechworks.kothalikho.result"
     static let fixNote = "com.amritatechworks.kothalikho.fix"
+    static let shownNote = "com.amritatechworks.kothalikho.shown"   // keyboard came on screen
+    static let hiddenNote = "com.amritatechworks.kothalikho.hidden" // keyboard went away
 
     // Shared keys
     static let aliveKey = "alive"        // time of the app's last heartbeat
