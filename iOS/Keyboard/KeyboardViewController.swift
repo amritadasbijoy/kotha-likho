@@ -13,7 +13,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The last text this keyboard typed, so it can be removed or corrected.
     private var lastInserted = ""
     /// Text sent to the app for ✨ correction, and whether it was a selection.
-    private var pendingFix: (text: String, selection: Bool)?
+    private var pendingFix: (text: String, selection: Bool, mode: String)?
+    /// After a fix or translation: what was typed, and the original, so ↶ can bring the original back.
+    private var undoRestore: (inserted: String, original: String)?
     private var panCarry: CGFloat = 0
     private let typing = TypingPanel()
     private var voiceStack: UIStackView!
@@ -34,8 +36,8 @@ final class KeyboardViewController: UIInputViewController {
         Bridge.post(Bridge.shownNote)
         typing.refresh()
         showTyping(Bridge.defaults.bool(forKey: "typingMode"))
-        statusLabel.text = hasFullAccess ? (Bridge.sessionAlive ? "মাইক চাপুন, বলুন, আবার চাপুন" : "মাইক চাপলে অ্যাপ এক মুহূর্তের জন্য খুলবে")
-                                         : "Settings-এ Kotha Likho → Allow Full Access চালু করুন"
+        status(hasFullAccess ? (Bridge.sessionAlive ? "মাইক চাপুন, বলুন, আবার চাপুন" : "মাইক চাপলে অ্যাপ এক মুহূর্তের জন্য খুলবে")
+                             : "Settings-এ Kotha Likho → Allow Full Access চালু করুন")
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -97,9 +99,20 @@ final class KeyboardViewController: UIInputViewController {
         let right = repeating("▶") { [weak self] in self?.textDocumentProxy.adjustTextPosition(byCharacterOffset: 1) }
         let undo = key("↶ মুছো", #selector(undoTapped))
         let fix = key("✨ ঠিক করো", #selector(fixTapped))
-        for b in [undo, fix] { b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold); b.widthAnchor.constraint(equalToConstant: 92).isActive = true }
+        let translate = key("🔤 ইংরেজি", #selector(translateTapped))
+        translate.setTitleColor(.systemBlue, for: .normal)
+        for b in [undo, fix, translate] { b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold) }
+        let arrows = UIStackView(arrangedSubviews: [left, right])
+        arrows.spacing = 6
+        arrows.distribution = .fillEqually
+        let leftCol = UIStackView(arrangedSubviews: [undo, arrows])
+        let rightCol = UIStackView(arrangedSubviews: [fix, translate])
+        for c in [leftCol, rightCol] {
+            c.axis = .vertical; c.spacing = 6
+            c.widthAnchor.constraint(equalToConstant: 118).isActive = true
+        }
 
-        let micRow = UIStackView(arrangedSubviews: [left, undo, micButton, fix, right])
+        let micRow = UIStackView(arrangedSubviews: [leftCol, micButton, rightCol])
         micRow.alignment = .center
         micRow.distribution = .equalSpacing
 
@@ -157,13 +170,13 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func micTapped() {
         guard hasFullAccess else {
-            statusLabel.text = "Settings → General → Keyboard → Keyboards → Kotha Likho → Allow Full Access"
+            status("Settings → General → Keyboard → Keyboards → Kotha Likho → Allow Full Access")
             return
         }
         if recording {
             recording = false
             Bridge.post(Bridge.stopNote)
-            statusLabel.text = "লিখছি…"
+            status("লিখছি…")
             updateUI()
             return
         }
@@ -171,7 +184,7 @@ final class KeyboardViewController: UIInputViewController {
         Bridge.defaults.set(english ? "english" : "bangla", forKey: Bridge.kindKey)
         Bridge.post(Bridge.startNote)
         recording = true
-        statusLabel.text = english ? "শুনছি… (ইংরেজিতে লিখব) — শেষ হলে আবার চাপুন" : "শুনছি… শেষ হলে আবার চাপুন"
+        status(english ? "শুনছি… (ইংরেজিতে লিখব) — শেষ হলে আবার চাপুন" : "শুনছি… শেষ হলে আবার চাপুন")
         updateUI()
     }
 
@@ -217,31 +230,54 @@ final class KeyboardViewController: UIInputViewController {
 
     /// ↶: removes the last dictated text, if it is still just before the cursor.
     @objc private func undoTapped() {
-        guard !lastInserted.isEmpty else { statusLabel.text = "মোছার মতো কিছু নেই"; return }
+        if let u = undoRestore, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(u.inserted), removeBeforeCursor(u.inserted) {
+            textDocumentProxy.insertText(u.original)
+            undoRestore = nil
+            lastInserted = u.original
+            status("আগের লেখা ফিরিয়ে দিলাম")
+            return
+        }
+        guard !lastInserted.isEmpty else { status("মোছার মতো কিছু নেই"); return }
         if removeBeforeCursor(lastInserted) {
             lastInserted = ""
-            statusLabel.text = "শেষ লেখাটা মুছে দিয়েছি"
+            status("শেষ লেখাটা মুছে দিয়েছি")
         } else {
-            statusLabel.text = "শেষ লেখাটা কার্সরের ঠিক আগে নেই — কার্সর লেখার শেষে আনুন"
+            status("শেষ লেখাটা কার্সরের ঠিক আগে নেই — কার্সর লেখার শেষে আনুন")
         }
     }
 
-    /// ✨: corrects the selected text, or else the last dictated text.
-    @objc private func fixTapped() {
-        guard hasFullAccess else { statusLabel.text = "Allow Full Access চালু করুন"; return }
+    @objc private func fixTapped() { rewrite("fix") }
+    @objc private func translateTapped() { rewrite("english") }
+
+    /// ✨ fix or 🔤 English. Works on the selected text; otherwise on the last dictated text (fix)
+    /// or the whole paragraph before the cursor (English: so typed and spoken Bangla both work).
+    func rewrite(_ mode: String) {
+        typing.commit()
+        guard hasFullAccess else { status("Allow Full Access চালু করুন"); return }
         guard Bridge.sessionAlive else { openApp(); return }
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let paragraph = before.components(separatedBy: "\n").last ?? ""
         let selected = textDocumentProxy.selectedText ?? ""
         if !selected.isEmpty {
-            pendingFix = (selected, true)
-        } else if !lastInserted.isEmpty, (textDocumentProxy.documentContextBeforeInput ?? "").hasSuffix(lastInserted) {
-            pendingFix = (lastInserted, false)
+            pendingFix = (selected, true, mode)
+        } else if mode == "fix", !lastInserted.isEmpty, before.hasSuffix(lastInserted) {
+            pendingFix = (lastInserted, false, mode)
+        } else if !paragraph.trimmingCharacters(in: .whitespaces).isEmpty {
+            pendingFix = (paragraph, false, mode)
         } else {
-            statusLabel.text = "যেটা ঠিক করবেন সেটা সিলেক্ট করুন, বা নতুন করে বলুন"
+            status(mode == "english" ? "ইংরেজি করার মতো লেখা নেই — আগে বাংলায় লিখুন বা বলুন" : "যেটা ঠিক করবেন সেটা সিলেক্ট করুন, বা নতুন করে বলুন")
             return
         }
         Bridge.defaults.set(pendingFix!.text, forKey: Bridge.fixTextKey)
+        Bridge.defaults.set(mode, forKey: Bridge.fixModeKey)
         Bridge.post(Bridge.fixNote)
-        statusLabel.text = "✨ ঠিক করছি…"
+        status(mode == "english" ? "🔤 ইংরেজি করছি…" : "✨ ঠিক করছি…")
+    }
+
+    /// Shows a message on whichever panel is visible.
+    private func status(_ text: String) {
+        statusLabel.text = text
+        typing.showStatus(text)
     }
 
     /// Deletes `text` from just before the cursor. Returns false (and changes nothing) if it is not there.
@@ -280,25 +316,27 @@ final class KeyboardViewController: UIInputViewController {
         if Bridge.defaults.string(forKey: Bridge.resultKindKey) == "fix" {
             guard let fix = pendingFix else { return }
             pendingFix = nil
-            guard !text.isEmpty, text != fix.text else { statusLabel.text = "✓ কিছু বদলানোর দরকার ছিল না"; return }
+            guard !text.isEmpty, text != fix.text else { status("✓ কিছু বদলানোর দরকার ছিল না"); return }
             if fix.selection {
-                guard textDocumentProxy.selectedText == fix.text else { statusLabel.text = "সিলেকশন বদলে গেছে, আবার চাপুন"; return }
+                guard textDocumentProxy.selectedText == fix.text else { status("সিলেকশন বদলে গেছে, আবার চাপুন"); return }
                 textDocumentProxy.insertText(text)          // replaces the selection
             } else {
-                guard removeBeforeCursor(fix.text) else { statusLabel.text = "লেখাটা সরে গেছে, আবার চাপুন"; return }
+                guard removeBeforeCursor(fix.text) else { status("লেখাটা সরে গেছে, আবার চাপুন"); return }
                 textDocumentProxy.insertText(text)
             }
             lastInserted = text
-            statusLabel.text = "✨ ঠিক করা হয়েছে"
+            undoRestore = fix.selection ? nil : (text, fix.text)
+            status(fix.mode == "english" ? "🔤 ইংরেজি হয়েছে — আগেরটা ফেরাতে ↶" : "✨ ঠিক করা হয়েছে — আগেরটা ফেরাতে ↶")
             return
         }
         if text.isEmpty {
-            statusLabel.text = "কোনো কথা ধরা পড়েনি"
+            status("কোনো কথা ধরা পড়েনি")
         } else {
             typing.commit()
             textDocumentProxy.insertText(text)
             lastInserted = text
-            statusLabel.text = "✓  ভুল হলে ✨ ঠিক করো, বা ↶ মুছো"
+            undoRestore = nil
+            status("✓  ভুল হলে ✨ ঠিক করো, বা ↶ মুছো")
         }
     }
 
@@ -306,7 +344,7 @@ final class KeyboardViewController: UIInputViewController {
         let state = Bridge.defaults.string(forKey: Bridge.stateKey) ?? "idle"
         let msg = Bridge.defaults.string(forKey: Bridge.messageKey) ?? ""
         if state == "error" { recording = false; pendingFix = nil; updateUI() }
-        if !msg.isEmpty { statusLabel.text = msg }
+        if !msg.isEmpty { status(msg) }
     }
 
     /// Keyboards may not open other apps directly; this walks to the hosting UIApplication instead.
@@ -319,12 +357,12 @@ final class KeyboardViewController: UIInputViewController {
                 typealias OpenFn = @convention(c) (AnyObject, Selector, NSURL, NSDictionary, AnyObject?) -> Void
                 let fn = unsafeBitCast(app.method(for: sel), to: OpenFn.self)
                 fn(app, sel, url as NSURL, NSDictionary(), nil)
-                statusLabel.text = "অ্যাপ খুলছে… চালু হলে ◀ চেপে ফিরে এসে আবার মাইক চাপুন"
+                status("অ্যাপ খুলছে… চালু হলে ◀ চেপে ফিরে এসে আবার মাইক চাপুন")
                 return
             }
             responder = r.next
         }
-        statusLabel.text = "Kotha Likho অ্যাপ খুলে \"সেশন চালু করুন\" চাপুন, তারপর ফিরে আসুন"
+        status("Kotha Likho অ্যাপ খুলে \"সেশন চালু করুন\" চাপুন, তারপর ফিরে আসুন")
     }
 }
 

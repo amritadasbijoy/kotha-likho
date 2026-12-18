@@ -40,11 +40,12 @@ final class Session: ObservableObject {
         let text = Bridge.defaults.string(forKey: Bridge.fixTextKey) ?? ""
         guard !text.isEmpty else { return }
         lastUse = Date()
-        Bridge.setState("working", "ঠিক করছি…")
+        let english = Bridge.defaults.string(forKey: Bridge.fixModeKey) == "english"
+        Bridge.setState("working", english ? "ইংরেজি করছি…" : "ঠিক করছি…")
         let cfg = Config.load()
         Task {
             do {
-                let out = try await API.rewrite(cfg: cfg, system: Prompts.fix, text: text)
+                let out = try await API.rewrite(cfg: cfg, system: english ? Prompts.english : Prompts.fix, text: text)
                 klog("ios: fix ok, \(text.count) -> \(out.count) chars")
                 Bridge.sendResult(out, kind: "fix")
             } catch {

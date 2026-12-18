@@ -27,6 +27,7 @@ enum Bridge {
     static let resultIDKey = "resultID"
     static let resultKindKey = "resultKind" // "dictation" or "fix"
     static let fixTextKey = "fixText"       // text the keyboard wants corrected
+    static let fixModeKey = "fixMode"       // "fix" or "english"
 
     /// True while the main app is running its microphone session.
     static var sessionAlive: Bool {

@@ -139,7 +139,7 @@ final class TypingPanel: UIView {
     /// The bar above the keys: first the word space will type, then other words that sound alike.
     private func updateBar() {
         bar.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        guard bangla, !word.isEmpty else { return }
+        guard bangla, !word.isEmpty else { showActions(); return }
         let first = Suggest.shared.defaultWord(for: word)
         for (n, w) in ([first] + Suggest.shared.candidates(for: word)).enumerated() {
             let b = UIButton(type: .system)
@@ -153,6 +153,44 @@ final class TypingPanel: UIView {
             b.addKeyFeedback()
             b.addAction(UIAction { [weak self] _ in self?.pick(w) }, for: .touchUpInside)
             bar.addArrangedSubview(b)
+        }
+    }
+
+    /// With no word being typed, the bar offers ✨ fix and 🔤 English for what is already written.
+    private func showActions(_ message: String? = nil) {
+        bar.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        if let message {
+            let l = UILabel()
+            l.text = message
+            l.font = .systemFont(ofSize: 14)
+            l.textColor = .secondaryLabel
+            l.textAlignment = .center
+            l.adjustsFontSizeToFitWidth = true
+            bar.addArrangedSubview(l)
+            return
+        }
+        for (title, mode) in [("✨ ঠিক করো", "fix"), ("🔤 ইংরেজি করো", "english")] {
+            let b = UIButton(type: .system)
+            b.setTitle(title, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+            b.setTitleColor(mode == "english" ? .systemBlue : .label, for: .normal)
+            b.backgroundColor = .tertiarySystemFill
+            b.layer.cornerRadius = 6
+            b.addKeyFeedback()
+            b.addAction(UIAction { [weak self] _ in self?.host?.rewrite(mode) }, for: .touchUpInside)
+            bar.addArrangedSubview(b)
+        }
+    }
+
+    /// A short message in the bar (e.g. "translating…"); the buttons come back after a few seconds.
+    func showStatus(_ text: String) {
+        guard word.isEmpty else { return }
+        showActions(text)
+        let shown = text
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self, self.word.isEmpty,
+                  let l = self.bar.arrangedSubviews.first as? UILabel, l.text == shown else { return }
+            self.showActions()
         }
     }
 
