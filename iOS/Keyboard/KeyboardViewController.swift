@@ -13,7 +13,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The last text this keyboard typed, so it can be removed or corrected.
     private var lastInserted = ""
     /// Text sent to the app for ✨ correction, and whether it was a selection.
-    private var pendingFix: (text: String, selection: Bool, mode: String)?
+    private var pendingFix: (text: String, selection: Bool, mode: String, original: String)?
     /// After a fix or translation: what was typed, and the original, so ↶ can bring the original back.
     private var undoRestore: (inserted: String, original: String)?
     private var panCarry: CGFloat = 0
@@ -103,6 +103,11 @@ final class KeyboardViewController: UIInputViewController {
         let undo = key("↶ মুছো", #selector(undoTapped))
         let fix = key("✨ ঠিক করো", #selector(fixTapped))
         let translate = key("🔤 ইংরেজি", #selector(translateTapped))
+        let again = key("🔁", #selector(rewriteTapped))
+        again.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        fix.setTitle("✨ ঠিক", for: .normal)
+        let fixRow = UIStackView(arrangedSubviews: [fix, again])
+        fixRow.spacing = 6
         translate.setTitleColor(.systemBlue, for: .normal)
         for b in [undo, fix, translate] { b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold) }
         let histKey = key("🕘", #selector(historyTapped))
@@ -110,7 +115,7 @@ final class KeyboardViewController: UIInputViewController {
         arrows.spacing = 6
         arrows.distribution = .fillEqually
         let leftCol = UIStackView(arrangedSubviews: [undo, arrows])
-        let rightCol = UIStackView(arrangedSubviews: [fix, translate])
+        let rightCol = UIStackView(arrangedSubviews: [fixRow, translate])
         for c in [leftCol, rightCol] {
             c.axis = .vertical; c.spacing = 6
             c.widthAnchor.constraint(equalToConstant: 118).isActive = true
@@ -274,6 +279,7 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func fixTapped() { rewrite("fix") }
     @objc private func translateTapped() { rewrite("english") }
+    @objc private func rewriteTapped() { rewrite("rewrite") }
 
     /// ✨ fix or 🔤 English. Works on the selected text; otherwise on the last dictated text (fix)
     /// or the whole paragraph before the cursor (English: so typed and spoken Bangla both work).
@@ -284,12 +290,15 @@ final class KeyboardViewController: UIInputViewController {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let paragraph = before.components(separatedBy: "\n").last ?? ""
         let selected = textDocumentProxy.selectedText ?? ""
-        if !selected.isEmpty {
-            pendingFix = (selected, true, mode)
-        } else if mode == "fix", !lastInserted.isEmpty, before.hasSuffix(lastInserted) {
-            pendingFix = (lastInserted, false, mode)
+        if mode == "rewrite", selected.isEmpty, let u = undoRestore, before.hasSuffix(u.inserted) {
+            // 🔁 again: rewrite the last version once more; ↶ still brings back the very first text.
+            pendingFix = (u.inserted, false, mode, u.original)
+        } else if !selected.isEmpty {
+            pendingFix = (selected, true, mode, selected)
+        } else if mode != "english", !lastInserted.isEmpty, before.hasSuffix(lastInserted) {
+            pendingFix = (lastInserted, false, mode, lastInserted)
         } else if !paragraph.trimmingCharacters(in: .whitespaces).isEmpty {
-            pendingFix = (paragraph, false, mode)
+            pendingFix = (paragraph, false, mode, paragraph)
         } else {
             status(mode == "english" ? "ইংরেজি করার মতো লেখা নেই — আগে বাংলায় লিখুন বা বলুন" : "যেটা ঠিক করবেন সেটা সিলেক্ট করুন, বা নতুন করে বলুন")
             return
@@ -297,7 +306,7 @@ final class KeyboardViewController: UIInputViewController {
         Bridge.defaults.set(pendingFix!.text, forKey: Bridge.fixTextKey)
         Bridge.defaults.set(mode, forKey: Bridge.fixModeKey)
         Bridge.post(Bridge.fixNote)
-        status(mode == "english" ? "🔤 ইংরেজি করছি…" : "✨ ঠিক করছি…")
+        status(mode == "english" ? "🔤 ইংরেজি করছি…" : mode == "rewrite" ? "🔁 নতুন করে লিখছি…" : "✨ ঠিক করছি…")
     }
 
     /// Shows a message on whichever panel is visible.
@@ -352,8 +361,10 @@ final class KeyboardViewController: UIInputViewController {
             }
             lastInserted = text
             History.add(text)
-            undoRestore = fix.selection ? nil : (text, fix.text)
-            status(fix.mode == "english" ? "🔤 ইংরেজি হয়েছে — আগেরটা ফেরাতে ↶" : "✨ ঠিক করা হয়েছে — আগেরটা ফেরাতে ↶")
+            undoRestore = fix.selection ? nil : (text, fix.original)
+            status(fix.mode == "english" ? "🔤 ইংরেজি হয়েছে — আগেরটা ফেরাতে ↶"
+                   : fix.mode == "rewrite" ? "🔁 নতুন লেখা — পছন্দ না হলে আবার 🔁, আগেরটা ফেরাতে ↶"
+                   : "✨ ঠিক করা হয়েছে — আগেরটা ফেরাতে ↶")
             return
         }
         if text.isEmpty {

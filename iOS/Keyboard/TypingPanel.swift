@@ -169,10 +169,12 @@ final class TypingPanel: UIView {
             bar.addArrangedSubview(l)
             return
         }
-        for (title, mode) in [("✨ ঠিক করো", "fix"), ("🔤 ইংরেজি করো", "english"), ("🕘", "history")] {
+        for (title, mode) in [("✨ ঠিক", "fix"), ("🔁 নতুন করে", "rewrite"), ("🔤 ইংরেজি", "english"), ("🕘", "history")] {
             let b = UIButton(type: .system)
             b.setTitle(title, for: .normal)
-            b.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+            b.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+            b.titleLabel?.adjustsFontSizeToFitWidth = true
+            b.titleLabel?.minimumScaleFactor = 0.7
             b.setTitleColor(mode == "english" ? .systemBlue : .label, for: .normal)
             b.backgroundColor = .tertiarySystemFill
             b.layer.cornerRadius = 6

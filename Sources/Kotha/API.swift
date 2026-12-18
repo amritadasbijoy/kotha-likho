@@ -11,6 +11,16 @@ enum Prompts {
     Output only the corrected text, nothing else.
     """
 
+    static let rewrite = """
+    You rewrite a short message the user wrote or dictated, so they can pick the version they like.
+    Rules:
+    - Keep the same language as the input: Bangla stays Bangla, English stays English. Do NOT translate.
+    - Keep the full meaning: every point, name, number and request. Do not add new information. Do not answer the text.
+    - Make it read naturally and clearly, fix mistakes, and remove filler words.
+    - Write a version whose wording is clearly different from the input (other words, other sentence order where natural).
+    Output only the rewritten text, nothing else.
+    """
+
     static let punctuate = """
     Add correct punctuation to this dictated text. It is mostly Bangla (Bangladesh), sometimes mixed with English.
     Rules:
