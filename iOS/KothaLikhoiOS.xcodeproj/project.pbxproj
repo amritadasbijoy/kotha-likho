@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		009AB227932CFA56298C68EA /* KothaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47E70E13936F962FB8CA467C /* KothaApp.swift */; };
+		04315AC54A83ED8913E5BC3C /* Suggest.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4546EDBF06138011171223D /* Suggest.swift */; };
 		18A8373879F73A2F98285F76 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BF59C3F551D11F324B209B /* Feedback.swift */; };
 		29524504E549A41B5C771728 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
 		4DD85A2D30B551E7A62BE612 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD0DECC185B009199D29536 /* Session.swift */; };
@@ -16,9 +17,11 @@
 		7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
 		7D3B9AD475BFA69074C55A64 /* TypingPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C37CF5C64A815857FFD9A4DE /* TypingPanel.swift */; };
 		9D550511D57E7067321E1C7A /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F3F3D414E9BCD676A1A19E /* Live.swift */; };
+		B2DBEBF753469A417544FE49 /* bn_words.txt in Resources */ = {isa = PBXBuildFile; fileRef = 83BAA95D15CF3A2EB715AAB9 /* bn_words.txt */; };
 		B6B8B76FE9D050C1F722052A /* Avro.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7332848EC70B63F462393A4 /* Avro.swift */; };
 		B735B01A0A622F181F29EE49 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9DB70EA5C2B150AF29DD90 /* Config.swift */; };
 		BE490FE60AC324619C636C2B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5302EC759C93E60CECD6E974 /* Assets.xcassets */; };
+		C6E81D8074E120596DF3325C /* WORDLIST-LICENSE.txt in Resources */ = {isa = PBXBuildFile; fileRef = CE61ED4568F7B0E43EA378C9 /* WORDLIST-LICENSE.txt */; };
 		EFC875312D31B9D96AC1DE1A /* KothaKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D66751A91877EB5840796CFE /* KothaKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -54,12 +57,15 @@
 		47E70E13936F962FB8CA467C /* KothaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KothaApp.swift; sourceTree = "<group>"; };
 		5302EC759C93E60CECD6E974 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		6A5BA461896C0E28A9A7ACE8 /* KothaLikho.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KothaLikho.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		83BAA95D15CF3A2EB715AAB9 /* bn_words.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = bn_words.txt; sourceTree = "<group>"; };
 		9E06EDDC74594B6BF15DEC7A /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		A045AFD722D09B38C63E8232 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A36B6D835078AD573C858D88 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
 		A88374043F669BA6745A6D1A /* Keyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboard.entitlements; sourceTree = "<group>"; };
 		C37CF5C64A815857FFD9A4DE /* TypingPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypingPanel.swift; sourceTree = "<group>"; };
+		C4546EDBF06138011171223D /* Suggest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggest.swift; sourceTree = "<group>"; };
 		C7332848EC70B63F462393A4 /* Avro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Avro.swift; sourceTree = "<group>"; };
+		CE61ED4568F7B0E43EA378C9 /* WORDLIST-LICENSE.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "WORDLIST-LICENSE.txt"; sourceTree = "<group>"; };
 		D66751A91877EB5840796CFE /* KothaKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KothaKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC9DB70EA5C2B150AF29DD90 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		F2F3F3D414E9BCD676A1A19E /* Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live.swift; sourceTree = "<group>"; };
@@ -101,11 +107,14 @@
 			isa = PBXGroup;
 			children = (
 				C7332848EC70B63F462393A4 /* Avro.swift */,
+				83BAA95D15CF3A2EB715AAB9 /* bn_words.txt */,
 				F6BF59C3F551D11F324B209B /* Feedback.swift */,
 				A045AFD722D09B38C63E8232 /* Info.plist */,
 				A88374043F669BA6745A6D1A /* Keyboard.entitlements */,
 				A36B6D835078AD573C858D88 /* KeyboardViewController.swift */,
+				C4546EDBF06138011171223D /* Suggest.swift */,
 				C37CF5C64A815857FFD9A4DE /* TypingPanel.swift */,
+				CE61ED4568F7B0E43EA378C9 /* WORDLIST-LICENSE.txt */,
 			);
 			path = Keyboard;
 			sourceTree = "<group>";
@@ -139,6 +148,7 @@
 			buildConfigurationList = 8B8F795EB66ECC0811B3426F /* Build configuration list for PBXNativeTarget "KothaKeyboard" */;
 			buildPhases = (
 				2BFD3E5ADE8E2D405FFB11C8 /* Sources */,
+				39D4C9559F07DB1415E5A86C /* Resources */,
 			);
 			buildRules = (
 			);
@@ -219,6 +229,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		39D4C9559F07DB1415E5A86C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C6E81D8074E120596DF3325C /* WORDLIST-LICENSE.txt in Resources */,
+				B2DBEBF753469A417544FE49 /* bn_words.txt in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -230,6 +249,7 @@
 				7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */,
 				18A8373879F73A2F98285F76 /* Feedback.swift in Sources */,
 				69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */,
+				04315AC54A83ED8913E5BC3C /* Suggest.swift in Sources */,
 				7D3B9AD475BFA69074C55A64 /* TypingPanel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

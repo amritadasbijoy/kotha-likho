@@ -1,0 +1,5 @@
+bn_words.txt is derived from FrequencyWords by Hermit Dave
+(https://github.com/hermitdave/FrequencyWords, content/2018/bn/bn_50k.txt),
+which is built from OpenSubtitles. Licensed CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/). Changes: kept only Bangla-script words.
+This license applies to bn_words.txt only, not to the rest of Kotha Likho.

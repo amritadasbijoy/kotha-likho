@@ -152,6 +152,8 @@ Copyright © 2026 Amrita Chandra Das. **All rights reserved.**
 
 The source is published so it can be read and evaluated. It is **not** open source. You may not use, copy, modify or distribute this software, in whole or in part, without the author's prior written permission. See [LICENSE](LICENSE).
 
+**Exception — third-party word list:** `iOS/Keyboard/bn_words.txt` (the Bangla word list used for typing suggestions) comes from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and stays under its own licence, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). See `iOS/Keyboard/WORDLIST-LICENSE.txt`.
+
 To ask for permission, contact the author through [amrita.bd](https://amrita.bd) or [LinkedIn](https://www.linkedin.com/in/amritabijoy).
 
 ## Author

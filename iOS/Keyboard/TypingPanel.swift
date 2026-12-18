@@ -11,19 +11,20 @@ final class TypingPanel: UIView {
     private var symbols = false
     private var word = ""                // the Roman letters of the Bangla word being typed
 
-    private let preview = UILabel()
+    private let bar = UIStackView()      // word suggestions
     private let rowsStack = UIStackView()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         bangla = Bridge.defaults.object(forKey: "typeBangla") as? Bool ?? true
-        preview.font = .systemFont(ofSize: 15)
-        preview.textColor = .secondaryLabel
-        preview.textAlignment = .center
-        preview.heightAnchor.constraint(equalToConstant: 22).isActive = true
+        bar.axis = .horizontal
+        bar.distribution = .fillEqually
+        bar.spacing = 4
+        bar.heightAnchor.constraint(equalToConstant: 36).isActive = true
+        Suggest.shared.preload()
         rowsStack.axis = .vertical
         rowsStack.spacing = 8
-        let main = UIStackView(arrangedSubviews: [preview, rowsStack])
+        let main = UIStackView(arrangedSubviews: [bar, rowsStack])
         main.axis = .vertical
         main.spacing = 6
         main.translatesAutoresizingMaskIntoConstraints = false
@@ -130,9 +131,40 @@ final class TypingPanel: UIView {
     }
 
     private func showWord() {
-        let b = Avro.convert(word)
+        let b = Suggest.shared.defaultWord(for: word)
         proxy?.setMarkedText(b, selectedRange: NSRange(location: (b as NSString).length, length: 0))
-        preview.text = word.isEmpty ? "" : "\(word)  →  \(b)"
+        updateBar()
+    }
+
+    /// The bar above the keys: first the word space will type, then other words that sound alike.
+    private func updateBar() {
+        bar.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        guard bangla, !word.isEmpty else { return }
+        let first = Suggest.shared.defaultWord(for: word)
+        for (n, w) in ([first] + Suggest.shared.candidates(for: word)).enumerated() {
+            let b = UIButton(type: .system)
+            b.setTitle(w, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 19, weight: n == 0 ? .semibold : .regular)
+            b.titleLabel?.adjustsFontSizeToFitWidth = true
+            b.titleLabel?.minimumScaleFactor = 0.6
+            b.setTitleColor(.label, for: .normal)
+            b.backgroundColor = n == 0 ? .tertiarySystemFill : .clear
+            b.layer.cornerRadius = 6
+            b.addKeyFeedback()
+            b.addAction(UIAction { [weak self] _ in self?.pick(w) }, for: .touchUpInside)
+            bar.addArrangedSubview(b)
+        }
+    }
+
+    /// A suggestion was tapped: type it with a space and remember the choice.
+    private func pick(_ w: String) {
+        guard !word.isEmpty else { return }
+        proxy?.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+        proxy?.unmarkText()
+        proxy?.insertText(w + " ")
+        Suggest.shared.learn(word, w)
+        word = ""
+        updateBar()
     }
 
     /// Finishes the Bangla word being typed (before space, signs, voice text, etc.).
@@ -140,12 +172,12 @@ final class TypingPanel: UIView {
         guard !word.isEmpty else { return }
         // Some apps (WhatsApp etc.) throw away marked text on unmark, so clear it
         // and type the finished word as plain text instead.
-        let finished = Avro.convert(word)
+        let finished = Suggest.shared.defaultWord(for: word)
         proxy?.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
         proxy?.unmarkText()
         proxy?.insertText(finished)
         word = ""
-        preview.text = ""
+        updateBar()
     }
 
     private func backspace() {
@@ -154,7 +186,7 @@ final class TypingPanel: UIView {
             if word.isEmpty {
                 proxy?.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
                 proxy?.unmarkText()
-                preview.text = ""
+                updateBar()
             } else { showWord() }
         } else {
             proxy?.deleteBackward()
@@ -167,7 +199,7 @@ final class TypingPanel: UIView {
         commit()
         bangla.toggle()
         Bridge.defaults.set(bangla, forKey: "typeBangla")
-        preview.text = bangla ? "বাংলা (ফোনেটিক): ami → আমি" : "English"
+        updateBar()
         rebuild()
     }
 
