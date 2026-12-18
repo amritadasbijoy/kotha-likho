@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		009AB227932CFA56298C68EA /* KothaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47E70E13936F962FB8CA467C /* KothaApp.swift */; };
+		18A8373879F73A2F98285F76 /* Feedback.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6BF59C3F551D11F324B209B /* Feedback.swift */; };
 		29524504E549A41B5C771728 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
 		4DD85A2D30B551E7A62BE612 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD0DECC185B009199D29536 /* Session.swift */; };
 		68973848F9C2DFCF22BF076E /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E06EDDC74594B6BF15DEC7A /* API.swift */; };
@@ -62,6 +63,7 @@
 		D66751A91877EB5840796CFE /* KothaKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KothaKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		DC9DB70EA5C2B150AF29DD90 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
 		F2F3F3D414E9BCD676A1A19E /* Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live.swift; sourceTree = "<group>"; };
+		F6BF59C3F551D11F324B209B /* Feedback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Feedback.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -99,6 +101,7 @@
 			isa = PBXGroup;
 			children = (
 				C7332848EC70B63F462393A4 /* Avro.swift */,
+				F6BF59C3F551D11F324B209B /* Feedback.swift */,
 				A045AFD722D09B38C63E8232 /* Info.plist */,
 				A88374043F669BA6745A6D1A /* Keyboard.entitlements */,
 				A36B6D835078AD573C858D88 /* KeyboardViewController.swift */,
@@ -225,6 +228,7 @@
 			files = (
 				B6B8B76FE9D050C1F722052A /* Avro.swift in Sources */,
 				7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */,
+				18A8373879F73A2F98285F76 /* Feedback.swift in Sources */,
 				69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */,
 				7D3B9AD475BFA69074C55A64 /* TypingPanel.swift in Sources */,
 			);

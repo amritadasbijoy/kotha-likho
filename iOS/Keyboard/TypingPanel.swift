@@ -190,6 +190,7 @@ extension UIButton {
         b.backgroundColor = .secondarySystemBackground
         b.layer.cornerRadius = 6
         b.heightAnchor.constraint(equalToConstant: 42).isActive = true
+        b.addKeyFeedback()
     }
 }
 

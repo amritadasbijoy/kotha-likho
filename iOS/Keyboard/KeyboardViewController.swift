@@ -55,6 +55,7 @@ final class KeyboardViewController: UIInputViewController {
         b.setTitleColor(.label, for: .normal)
         b.layer.cornerRadius = 8
         b.addTarget(self, action: action, for: .touchUpInside)
+        b.addKeyFeedback()
         b.heightAnchor.constraint(equalToConstant: 46).isActive = true
         if !wide { b.widthAnchor.constraint(greaterThanOrEqualToConstant: 52).isActive = true }
         return b
@@ -74,6 +75,7 @@ final class KeyboardViewController: UIInputViewController {
         micButton.widthAnchor.constraint(equalToConstant: 80).isActive = true
         micButton.heightAnchor.constraint(equalToConstant: 80).isActive = true
         micButton.addTarget(self, action: #selector(micTapped), for: .touchUpInside)
+        micButton.addAction(UIAction { _ in Feedback.mic() }, for: .touchDown)
 
         langButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         langButton.backgroundColor = .secondarySystemBackground
@@ -81,6 +83,7 @@ final class KeyboardViewController: UIInputViewController {
         langButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
         langButton.widthAnchor.constraint(equalToConstant: 72).isActive = true
         langButton.addTarget(self, action: #selector(langTapped), for: .touchUpInside)
+        langButton.addKeyFeedback()
 
         globeButton.setImage(UIImage(systemName: "globe"), for: .normal)
         globeButton.tintColor = .label
@@ -336,7 +339,7 @@ final class RepeatButton: UIButton {
         guard let act = onRepeat else { return }
         act()
         timer = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
-            self?.timer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { _ in act() }
+            self?.timer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { _ in act(); Feedback.key() }
         }
     }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { stop(); super.touchesEnded(touches, with: event) }
