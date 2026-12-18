@@ -73,6 +73,8 @@ final class Session: ObservableObject {
         do {
             let s = AVAudioSession.sharedInstance()
             try s.setCategory(.playAndRecord, mode: .default, options: [.mixWithOthers, .defaultToSpeaker])
+            // Without this iOS mutes all haptics and key clicks (also the keyboard's) while the mic is open.
+            try? s.setAllowHapticsAndSystemSoundsDuringRecording(true)
             try s.setActive(true)
             let input = engine.inputNode
             let inFormat = input.outputFormat(forBus: 0)
