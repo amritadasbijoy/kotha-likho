@@ -1,0 +1,477 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		009AB227932CFA56298C68EA /* KothaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47E70E13936F962FB8CA467C /* KothaApp.swift */; };
+		29524504E549A41B5C771728 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
+		4DD85A2D30B551E7A62BE612 /* Session.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD0DECC185B009199D29536 /* Session.swift */; };
+		68973848F9C2DFCF22BF076E /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E06EDDC74594B6BF15DEC7A /* API.swift */; };
+		69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A36B6D835078AD573C858D88 /* KeyboardViewController.swift */; };
+		7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E60BE169459B80655F5C010 /* Bridge.swift */; };
+		9D550511D57E7067321E1C7A /* Live.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2F3F3D414E9BCD676A1A19E /* Live.swift */; };
+		B735B01A0A622F181F29EE49 /* Config.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC9DB70EA5C2B150AF29DD90 /* Config.swift */; };
+		BE490FE60AC324619C636C2B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5302EC759C93E60CECD6E974 /* Assets.xcassets */; };
+		EFC875312D31B9D96AC1DE1A /* KothaKeyboard.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D66751A91877EB5840796CFE /* KothaKeyboard.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E153D3D9CFB6CBB93E455D90 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5C7EE549623D26410DA52888 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A40DCAA89E6DFFB02B17C496;
+			remoteInfo = KothaKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		8F88EA570FE85F62319E9917 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EFC875312D31B9D96AC1DE1A /* KothaKeyboard.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		02AA410182A6D3CE9370F596 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		1CD0DECC185B009199D29536 /* Session.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Session.swift; sourceTree = "<group>"; };
+		1E60BE169459B80655F5C010 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
+		2782274767E03AB6662060FC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		47E70E13936F962FB8CA467C /* KothaApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KothaApp.swift; sourceTree = "<group>"; };
+		5302EC759C93E60CECD6E974 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		6A5BA461896C0E28A9A7ACE8 /* KothaLikho.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = KothaLikho.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9E06EDDC74594B6BF15DEC7A /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		A045AFD722D09B38C63E8232 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A36B6D835078AD573C858D88 /* KeyboardViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardViewController.swift; sourceTree = "<group>"; };
+		A88374043F669BA6745A6D1A /* Keyboard.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Keyboard.entitlements; sourceTree = "<group>"; };
+		D66751A91877EB5840796CFE /* KothaKeyboard.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = KothaKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		DC9DB70EA5C2B150AF29DD90 /* Config.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Config.swift; sourceTree = "<group>"; };
+		F2F3F3D414E9BCD676A1A19E /* Live.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Live.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		09DCB0BB35220F56FA849445 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				1E60BE169459B80655F5C010 /* Bridge.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		2E15E4E36B2BA5C895D4A4EE /* Kotha */ = {
+			isa = PBXGroup;
+			children = (
+				9E06EDDC74594B6BF15DEC7A /* API.swift */,
+				DC9DB70EA5C2B150AF29DD90 /* Config.swift */,
+				F2F3F3D414E9BCD676A1A19E /* Live.swift */,
+			);
+			name = Kotha;
+			path = ../Sources/Kotha;
+			sourceTree = "<group>";
+		};
+		59704882C349CDAEC30870E9 = {
+			isa = PBXGroup;
+			children = (
+				B4A179DF4BF78D91ADC4721A /* App */,
+				5CA7EC0C01D2664A60F4AAD3 /* Keyboard */,
+				2E15E4E36B2BA5C895D4A4EE /* Kotha */,
+				09DCB0BB35220F56FA849445 /* Shared */,
+				FBFC0A5559D50A3BBCBB8DBC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5CA7EC0C01D2664A60F4AAD3 /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				A045AFD722D09B38C63E8232 /* Info.plist */,
+				A88374043F669BA6745A6D1A /* Keyboard.entitlements */,
+				A36B6D835078AD573C858D88 /* KeyboardViewController.swift */,
+			);
+			path = Keyboard;
+			sourceTree = "<group>";
+		};
+		B4A179DF4BF78D91ADC4721A /* App */ = {
+			isa = PBXGroup;
+			children = (
+				02AA410182A6D3CE9370F596 /* App.entitlements */,
+				5302EC759C93E60CECD6E974 /* Assets.xcassets */,
+				2782274767E03AB6662060FC /* Info.plist */,
+				47E70E13936F962FB8CA467C /* KothaApp.swift */,
+				1CD0DECC185B009199D29536 /* Session.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		FBFC0A5559D50A3BBCBB8DBC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D66751A91877EB5840796CFE /* KothaKeyboard.appex */,
+				6A5BA461896C0E28A9A7ACE8 /* KothaLikho.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A40DCAA89E6DFFB02B17C496 /* KothaKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8B8F795EB66ECC0811B3426F /* Build configuration list for PBXNativeTarget "KothaKeyboard" */;
+			buildPhases = (
+				2BFD3E5ADE8E2D405FFB11C8 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KothaKeyboard;
+			packageProductDependencies = (
+			);
+			productName = KothaKeyboard;
+			productReference = D66751A91877EB5840796CFE /* KothaKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		F7108FA8603E1EB44C1CA64E /* KothaLikho */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D5502AE5FF6D6256E3A37D66 /* Build configuration list for PBXNativeTarget "KothaLikho" */;
+			buildPhases = (
+				73D4344B0B8BC999B42950FD /* Sources */,
+				22602A77ED491F4469D009EB /* Resources */,
+				8F88EA570FE85F62319E9917 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C1B038C97433F3BB08913B7F /* PBXTargetDependency */,
+			);
+			name = KothaLikho;
+			packageProductDependencies = (
+			);
+			productName = KothaLikho;
+			productReference = 6A5BA461896C0E28A9A7ACE8 /* KothaLikho.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5C7EE549623D26410DA52888 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					A40DCAA89E6DFFB02B17C496 = {
+						DevelopmentTeam = SC4B4GW5M2;
+						ProvisioningStyle = Automatic;
+					};
+					F7108FA8603E1EB44C1CA64E = {
+						DevelopmentTeam = SC4B4GW5M2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = F47F1077FAE4DBEEE5CE10E5 /* Build configuration list for PBXProject "KothaLikhoiOS" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 59704882C349CDAEC30870E9;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FBFC0A5559D50A3BBCBB8DBC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F7108FA8603E1EB44C1CA64E /* KothaLikho */,
+				A40DCAA89E6DFFB02B17C496 /* KothaKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		22602A77ED491F4469D009EB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE490FE60AC324619C636C2B /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2BFD3E5ADE8E2D405FFB11C8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7BEC17E3922FD57B2E6194DD /* Bridge.swift in Sources */,
+				69891EC2FCD33126B0AA0D00 /* KeyboardViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73D4344B0B8BC999B42950FD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				68973848F9C2DFCF22BF076E /* API.swift in Sources */,
+				29524504E549A41B5C771728 /* Bridge.swift in Sources */,
+				B735B01A0A622F181F29EE49 /* Config.swift in Sources */,
+				009AB227932CFA56298C68EA /* KothaApp.swift in Sources */,
+				9D550511D57E7067321E1C7A /* Live.swift in Sources */,
+				4DD85A2D30B551E7A62BE612 /* Session.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C1B038C97433F3BB08913B7F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A40DCAA89E6DFFB02B17C496 /* KothaKeyboard */;
+			targetProxy = E153D3D9CFB6CBB93E455D90 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2D6E70D5EF049E8441951C51 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Keyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.amritatechworks.kothalikho.keyboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		4D2C47C3FDADB912999C6C24 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = SC4B4GW5M2;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		80078104B0BCD83F6DC16F5F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = SC4B4GW5M2;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		9B25E44501D5F720EF221C6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.amritatechworks.kothalikho;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		DB73B92E35810E9C5B006029 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.amritatechworks.kothalikho;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E0620E0D93F056DB5C349843 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Keyboard/Keyboard.entitlements;
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.amritatechworks.kothalikho.keyboard;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		8B8F795EB66ECC0811B3426F /* Build configuration list for PBXNativeTarget "KothaKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E0620E0D93F056DB5C349843 /* Debug */,
+				2D6E70D5EF049E8441951C51 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D5502AE5FF6D6256E3A37D66 /* Build configuration list for PBXNativeTarget "KothaLikho" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DB73B92E35810E9C5B006029 /* Debug */,
+				9B25E44501D5F720EF221C6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F47F1077FAE4DBEEE5CE10E5 /* Build configuration list for PBXProject "KothaLikhoiOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D2C47C3FDADB912999C6C24 /* Debug */,
+				80078104B0BCD83F6DC16F5F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5C7EE549623D26410DA52888 /* Project object */;
+}

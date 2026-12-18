@@ -107,6 +107,7 @@ struct Config: Codable {
 func klog(_ s: String) {
     let dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("Logs", isDirectory: true)
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     let url = dir.appendingPathComponent("Kotha.log")
     let line = "\(ISO8601DateFormatter().string(from: Date())) \(s)\n"
     if let h = try? FileHandle(forWritingTo: url) {
